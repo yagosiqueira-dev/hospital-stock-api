@@ -1,0 +1,67 @@
+# =====================================================================
+# Configurações da aplicação Hospital Stock API
+# =====================================================================
+# Usamos ${VAR:valor_padrao} para que este mesmo arquivo funcione tanto
+# rodando localmente (mvn spring-boot:run) quanto dentro de um container
+# Docker, onde as variáveis de ambiente virão do docker-compose.yml.
+# =====================================================================
+
+server:
+  port: 8080
+
+spring:
+  application:
+    name: hospital-stock-api
+
+  # ---------------------------------------------------------------
+  # DATASOURCE - conexão com o banco MySQL
+  # ---------------------------------------------------------------
+  datasource:
+    # allowPublicKeyRetrieval=true: necessário para o driver conseguir autenticar
+    # com o plugin padrão do MySQL 8 (caching_sha2_password) em ambiente local/dev.
+    # Sem essa flag, o driver recusa buscar a chave pública do servidor por segurança,
+    # gerando o erro "Public Key Retrieval is not allowed".
+    url: jdbc:mysql://${DB_HOST:localhost}:${DB_PORT:3306}/${DB_NAME:hospital_stock_db}?createDatabaseIfNotExist=true&useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=America/Sao_Paulo
+    username: ${DB_USER:root}
+    password: ${DB_PASSWORD:root}
+    driver-class-name: com.mysql.cj.jdbc.Driver
+
+  # ---------------------------------------------------------------
+  # JPA / HIBERNATE
+  # ---------------------------------------------------------------
+  jpa:
+    hibernate:
+      # 'update': o Hibernate cria/altera as tabelas com base nas Entities.
+      # Ótimo para desenvolvimento e para portfólio (evita gerenciar migrations manualmente).
+      ddl-auto: update
+    show-sql: true          # Mostra no console o SQL gerado pelo Hibernate (ótimo para aprender)
+    properties:
+      hibernate:
+        format_sql: true    # Formata o SQL exibido, deixando mais legível
+        dialect: org.hibernate.dialect.MySQLDialect
+    open-in-view: false     # Boa prática: evita manter a conexão do banco aberta durante toda a request
+
+  # ---------------------------------------------------------------
+  # JACKSON (serialização/deserialização de JSON)
+  # ---------------------------------------------------------------
+  jackson:
+    date-format: yyyy-MM-dd
+    time-zone: America/Sao_Paulo
+
+# =====================================================================
+# SWAGGER / OPENAPI (springdoc)
+# =====================================================================
+springdoc:
+  api-docs:
+    path: /v3/api-docs
+  swagger-ui:
+    path: /swagger-ui.html
+    operationsSorter: method   # Ordena os endpoints por método HTTP (GET, POST, PUT, DELETE)
+
+# =====================================================================
+# LOGGING
+# =====================================================================
+logging:
+  level:
+    com.hospitalstock.api: DEBUG
+    org.hibernate.SQL: DEBUG

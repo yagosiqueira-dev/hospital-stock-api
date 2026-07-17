@@ -1,0 +1,292 @@
+{
+	"info": {
+		"name": "Hospital Stock API",
+		"description": "Coleção de endpoints da Hospital Stock API - gerenciamento de estoque de medicamentos e materiais cirúrgicos hospitalares.",
+		"schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+	},
+	"variable": [
+		{
+			"key": "baseUrl",
+			"value": "http://localhost:8080",
+			"type": "string"
+		},
+		{
+			"key": "medicamentoId",
+			"value": "1",
+			"type": "string",
+			"description": "ID de um medicamento existente, usado nos endpoints de buscar/atualizar/deletar/movimentar por ID"
+		}
+	],
+	"item": [
+		{
+			"name": "CRUD",
+			"item": [
+				{
+					"name": "Criar medicamento",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Dipirona Sódica 500mg\",\n  \"categoria\": \"MEDICAMENTO\",\n  \"lote\": \"LT-2026-100\",\n  \"quantidadeEstoque\": 150,\n  \"quantidadeMinima\": 30,\n  \"unidadeMedida\": \"caixa\",\n  \"dataValidade\": \"2027-12-31\",\n  \"fabricante\": \"EMS\",\n  \"descricao\": \"Analgésico e antitérmico de uso hospitalar\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos" ]
+						}
+					}
+				},
+				{
+					"name": "Listar todos os medicamentos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos" ]
+						}
+					}
+				},
+				{
+					"name": "Buscar medicamento por ID",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}" ]
+						}
+					}
+				},
+				{
+					"name": "Atualizar medicamento",
+					"request": {
+						"method": "PUT",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"nome\": \"Dipirona Sódica 500mg\",\n  \"categoria\": \"MEDICAMENTO\",\n  \"lote\": \"LT-2026-100\",\n  \"quantidadeEstoque\": 200,\n  \"quantidadeMinima\": 30,\n  \"unidadeMedida\": \"caixa\",\n  \"dataValidade\": \"2027-12-31\",\n  \"fabricante\": \"EMS\",\n  \"descricao\": \"Analgésico e antitérmico de uso hospitalar - atualizado\"\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}" ]
+						}
+					}
+				},
+				{
+					"name": "Deletar medicamento",
+					"request": {
+						"method": "DELETE",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Movimentação de Estoque",
+			"item": [
+				{
+					"name": "Registrar entrada de estoque",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"ENTRADA\",\n  \"quantidade\": 50\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}/movimentacao",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}", "movimentacao" ]
+						}
+					}
+				},
+				{
+					"name": "Registrar saída de estoque",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"SAIDA\",\n  \"quantidade\": 20\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}/movimentacao",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}", "movimentacao" ]
+						}
+					}
+				},
+				{
+					"name": "Saída com estoque insuficiente (exemplo de erro 409)",
+					"request": {
+						"method": "POST",
+						"header": [
+							{ "key": "Content-Type", "value": "application/json" }
+						],
+						"body": {
+							"mode": "raw",
+							"raw": "{\n  \"tipo\": \"SAIDA\",\n  \"quantidade\": 999999\n}"
+						},
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/{{medicamentoId}}/movimentacao",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "{{medicamentoId}}", "movimentacao" ]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Buscas",
+			"item": [
+				{
+					"name": "Buscar por nome",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/buscar?nome=dipirona",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "buscar" ],
+							"query": [
+								{ "key": "nome", "value": "dipirona" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Buscar por categoria",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/buscar?categoria=MEDICAMENTO",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "buscar" ],
+							"query": [
+								{ "key": "categoria", "value": "MEDICAMENTO" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Buscar por lote",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/buscar?lote=LT-2026-001",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "buscar" ],
+							"query": [
+								{ "key": "lote", "value": "LT-2026-001" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Buscar combinando filtros",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/buscar?nome=amox&categoria=MEDICAMENTO",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "buscar" ],
+							"query": [
+								{ "key": "nome", "value": "amox" },
+								{ "key": "categoria", "value": "MEDICAMENTO" }
+							]
+						}
+					}
+				}
+			]
+		},
+		{
+			"name": "Alertas e Relatórios",
+			"item": [
+				{
+					"name": "Itens com estoque mínimo",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/alertas/estoque-minimo",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "alertas", "estoque-minimo" ]
+						}
+					}
+				},
+				{
+					"name": "Itens próximos da validade (30 dias, padrão)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/alertas/validade",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "alertas", "validade" ]
+						}
+					}
+				},
+				{
+					"name": "Itens próximos da validade (customizado)",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/alertas/validade?dias=60",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "alertas", "validade" ],
+							"query": [
+								{ "key": "dias", "value": "60" }
+							]
+						}
+					}
+				},
+				{
+					"name": "Itens vencidos",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/vencidos",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "vencidos" ]
+						}
+					}
+				},
+				{
+					"name": "Relatório consolidado do estoque",
+					"request": {
+						"method": "GET",
+						"header": [],
+						"url": {
+							"raw": "{{baseUrl}}/api/medicamentos/relatorio",
+							"host": [ "{{baseUrl}}" ],
+							"path": [ "api", "medicamentos", "relatorio" ]
+						}
+					}
+				}
+			]
+		}
+	]
+}

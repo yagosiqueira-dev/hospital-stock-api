@@ -1,0 +1,43 @@
+version: "3.9"
+
+# =====================================================================
+# docker-compose.yml
+# ---------------------------------------------------------------------
+# Sobe apenas o banco de dados MySQL necessário para rodar a aplicação
+# localmente. A API em si, por enquanto, roda fora do Docker (via Maven/IDE),
+# conectando-se a este container através de localhost:3306.
+# =====================================================================
+
+services:
+  mysql:
+    image: mysql:8.0
+    container_name: hospital-stock-mysql
+
+    # As variáveis abaixo são usadas pela IMAGEM OFICIAL do MySQL para
+    # já inicializar o container com o banco, usuário e senha configurados.
+    environment:
+      MYSQL_ROOT_PASSWORD: root
+      MYSQL_DATABASE: hospital_stock_db
+      # Timezone do banco, para bater com o application.yml (America/Sao_Paulo)
+      TZ: America/Sao_Paulo
+
+    ports:
+      # Mapeia a porta 3306 do container para a 3306 da sua máquina.
+      # Se você já tiver um MySQL local rodando na 3306, troque para "3307:3306".
+      - "3306:3306"
+
+    volumes:
+      # Volume nomeado: garante que os dados do banco sobrevivam
+      # mesmo se o container for removido (docker-compose down).
+      - hospital_stock_mysql_data:/var/lib/mysql
+
+    healthcheck:
+      # Permite que outros serviços (se adicionarmos a API aqui futuramente)
+      # aguardem o MySQL estar realmente pronto antes de subir.
+      test: ["CMD", "mysqladmin", "ping", "-h", "localhost", "-u", "root", "-proot"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+volumes:
+  hospital_stock_mysql_data:

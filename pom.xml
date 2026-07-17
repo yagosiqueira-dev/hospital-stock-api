@@ -1,0 +1,134 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0"
+         xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <!-- Herdamos do parent do Spring Boot, que já gerencia versões
+         compatíveis de todas as dependências do ecossistema Spring -->
+    <parent>
+        <groupId>org.springframework.boot</groupId>
+        <artifactId>spring-boot-starter-parent</artifactId>
+        <version>3.3.4</version>
+        <relativePath/> <!-- busca o parent no repositório Maven, não localmente -->
+    </parent>
+
+    <groupId>com.hospitalstock</groupId>
+    <artifactId>hospital-stock-api</artifactId>
+    <version>1.0.0</version>
+    <name>hospital-stock-api</name>
+    <description>API REST para gerenciamento de estoque de medicamentos e materiais cirúrgicos de um hospital</description>
+
+    <properties>
+        <!-- Java 21 (LTS mais recente no momento do projeto) -->
+        <java.version>21</java.version>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+    </properties>
+
+    <dependencies>
+
+        <!-- ===== WEB =====
+             Traz o Tomcat embarcado, o MVC do Spring (Controllers),
+             conversão automática para JSON via Jackson, etc. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
+        </dependency>
+
+        <!-- ===== JPA / HIBERNATE =====
+             Abstração sobre o Hibernate para persistência de entidades.
+             O Hibernate é o provider de JPA usado por baixo dos panos. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-data-jpa</artifactId>
+        </dependency>
+
+        <!-- ===== DRIVER MYSQL =====
+             Necessário para o Hibernate conseguir abrir conexão JDBC com o MySQL. -->
+        <dependency>
+            <groupId>com.mysql</groupId>
+            <artifactId>mysql-connector-j</artifactId>
+            <scope>runtime</scope>
+        </dependency>
+
+        <!-- ===== BEAN VALIDATION =====
+             Habilita anotações como @NotNull, @NotBlank, @Positive, @Min, @Max
+             nos DTOs, validadas automaticamente pelo Spring antes de chegar no Service. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-validation</artifactId>
+        </dependency>
+
+        <!-- ===== LOMBOK =====
+             Gera em tempo de compilação getters, setters, construtores, builders, etc.
+             Reduz MUITO o boilerplate em Entities e DTOs. -->
+        <dependency>
+            <groupId>org.projectlombok</groupId>
+            <artifactId>lombok</artifactId>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ===== SWAGGER / OPENAPI =====
+             Gera automaticamente a documentação interativa da API
+             disponível em /swagger-ui.html -->
+        <dependency>
+            <groupId>org.springdoc</groupId>
+            <artifactId>springdoc-openapi-starter-webmvc-ui</artifactId>
+            <version>2.6.0</version>
+        </dependency>
+
+        <!-- ===== DEVTOOLS (opcional, só em desenvolvimento) =====
+             Faz restart automático da aplicação quando o código muda. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-devtools</artifactId>
+            <scope>runtime</scope>
+            <optional>true</optional>
+        </dependency>
+
+        <!-- ===== TESTES =====
+             Inclui JUnit 5, Mockito e AssertJ prontos para uso. -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-test</artifactId>
+            <scope>test</scope>
+        </dependency>
+
+    </dependencies>
+
+    <build>
+        <plugins>
+            <!-- Plugin responsável por empacotar a aplicação como .jar executável
+                 (com o Tomcat embutido) e também por rodar `mvn spring-boot:run` -->
+            <plugin>
+                <groupId>org.springframework.boot</groupId>
+                <artifactId>spring-boot-maven-plugin</artifactId>
+                <configuration>
+                    <!-- Exclui o Lombok do jar final: ele só é necessário em tempo de compilação -->
+                    <excludes>
+                        <exclude>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </exclude>
+                    </excludes>
+                </configuration>
+            </plugin>
+
+            <!-- Configuração explícita do compilador para garantir que o
+                 annotation processor do Lombok seja executado corretamente -->
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <annotationProcessorPaths>
+                        <path>
+                            <groupId>org.projectlombok</groupId>
+                            <artifactId>lombok</artifactId>
+                        </path>
+                    </annotationProcessorPaths>
+                </configuration>
+            </plugin>
+        </plugins>
+    </build>
+
+</project>
